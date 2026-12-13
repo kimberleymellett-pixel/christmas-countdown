@@ -53,13 +53,10 @@ main{max-width:1100px;margin:auto;padding:12px 16px 24px}
 .door small{position:absolute;bottom:8px;font:800 12px Nunito,sans-serif;letter-spacing:.02em}
 .door.today{outline:3px solid var(--gold);outline-offset:3px}
 .door.d24{grid-column:span 2;aspect-ratio:auto}
-.peek{margin-top:22px;display:flex;align-items:center;gap:10px;color:var(--soft);font-size:15px}
-.peek input{width:22px;height:22px;accent-color:var(--gold)}
-.note{color:var(--soft);font-size:14px;margin-top:6px}
+.note{color:var(--soft);font-size:14px;margin-top:22px}
 </style>
 <main>
   <div id="grid" aria-label="Advent calendar doors"></div>
-  <label class="peek"><input type="checkbox" id="peek"> Preview mode: unlock every door (prototype only)</label>
   <p class="note">Doors unlock one per day from December 1 to 24. Opened doors are remembered on this device.</p>
 </main>
 
@@ -264,7 +261,7 @@ adult:{truth:"horns goblet scroll scroll mug cat skull horns switch ghost horns 
 const pic=(m,k,d)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${ICONS[IC[m][k].split(' ')[d-1]]}</svg>`;
 
 const $=id=>document.getElementById(id);
-let mode='adorable',peek=false,day=0,kind='';
+let mode='adorable',day=0,kind='';
 let opened={};
 try{opened=JSON.parse(localStorage.getItem('xmas-tod-opened')||'{}')}catch(e){}
 try{const m=localStorage.getItem('xmas-tod-mode');if(m==='adult'||m==='adorable')mode=m}catch(e){}
@@ -272,7 +269,7 @@ function save(){try{localStorage.setItem('xmas-tod-opened',JSON.stringify(opened
 
 const now=new Date();
 const today=now.getMonth()===11?now.getDate():0;
-const unlocked=d=>peek||(today>=d);
+const unlocked=d=>today>=d;
 
 function render(){
   $('grid').innerHTML=Array.from({length:24},(_,i)=>{
@@ -308,7 +305,6 @@ $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('dlg').classList.contains('on'))close()});
 $('m-adorable').onclick=()=>{mode='adorable';save();render()};
 $('m-adult').onclick=()=>{mode='adult';save();render()};
-$('peek').onchange=e=>{peek=e.target.checked;render()};
 render();
 }
 </script>
