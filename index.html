@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truth or Dare Christmas Countdown</title>
+<meta name="claude:search" content="An advent-calendar style Truth or Dare game for the 24 days before Christmas. Each day a door unlocks; opening it asks Truth or Dare, revealing a Christmas fact or a festive challenge with a matching hand-drawn illustration. A toggle switches between Adorable (all ages) and Adult content. Deep pine-green calendar with red and gold doors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f3d2e,#0a2219);--band:light-dark(#145040,#0f2e23);--ink:#fdf8ee;--soft:light-dark(#cfe3d8,#a9c4b6);--red:#c8102e;--red2:#9e0c24;--gold:#f2c14e;--card:light-dark(#fffaf0,#1b1712);--cardink:light-dark(#1d1a14,#f6efe0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:"Mountains of Christmas",Georgia,serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1100px;margin:auto;padding:28px 16px 8px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(36px,6vw,54px);color:var(--ink)}
+header p{margin:6px 0 0;color:var(--soft)}
+#count{color:var(--gold);font-weight:800}
+.modes{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:4px}
+.modes button{border:0;background:none;color:var(--ink);padding:10px 20px;border-radius:999px;font-weight:800;min-height:44px}
+.modes button[aria-pressed=true]{background:var(--gold);color:#3a2a00}
+</style>
+<header>
+  <div>
+    <h1>Truth or Dare Countdown</h1>
+    <p><span id="count"></span></p>
+  </div>
+  <div class="modes" role="group" aria-label="Content setting">
+    <button id="m-adorable" aria-pressed="true">Adorable</button>
+    <button id="m-adult" aria-pressed="false">Adult</button>
+  </div>
+</header>
+
+<style>
+main{max-width:1100px;margin:auto;padding:12px 16px 24px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,28vw),1fr));gap:12px}
+.door{aspect-ratio:1;border:0;border-radius:14px;position:relative;color:var(--ink);font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(34px,6vw,52px);font-weight:700;display:grid;place-items:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.12),0 4px 0 rgba(0,0,0,.3);transition:transform .15s}
+.door:nth-child(3n+1){background:var(--red)}.door:nth-child(3n+2){background:#1e6b52}.door:nth-child(3n){background:#b8860b}
+.door:hover:not(:disabled){transform:translateY(-3px) rotate(-1deg)}
+.door::after{content:"";position:absolute;inset:auto 0 50%;height:0;border-top:2px dashed rgba(255,255,255,.18)}
+.door:disabled{opacity:.38;cursor:not-allowed}
+.door.open{background:var(--card)!important;color:var(--cardink)}
+.door.open::after{display:none}
+.door small{position:absolute;bottom:8px;font:800 12px Nunito,sans-serif;letter-spacing:.02em}
+.door.today{outline:3px solid var(--gold);outline-offset:3px}
+.door.d24{grid-column:span 2;aspect-ratio:auto}
+.peek{margin-top:22px;display:flex;align-items:center;gap:10px;color:var(--soft);font-size:15px}
+.peek input{width:22px;height:22px;accent-color:var(--gold)}
+.note{color:var(--soft);font-size:14px;margin-top:6px}
+</style>
+<main>
+  <div id="grid" aria-label="Advent calendar doors"></div>
+  <label class="peek"><input type="checkbox" id="peek"> Preview mode: unlock every door (prototype only)</label>
+  <p class="note">Doors unlock one per day from December 1 to 24. Opened doors are remembered on this device.</p>
+</main>
+
+<style>
+#dlg{position:fixed;inset:0;background:rgba(5,20,14,.72);display:none;place-items:center;padding:16px;z-index:9}
+#dlg.on{display:grid}
+.box{background:var(--card);color:var(--cardink);border-radius:20px;max-width:520px;width:100%;padding:28px 24px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.5);border-top:10px solid var(--red)}
+.box h2{font-size:clamp(34px,7vw,46px);color:var(--red)}
+.box .tag{font-weight:800;font-size:14px;color:#8a7a55;margin:0 0 4px}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;font-size:26px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.pick button{min-height:96px;border:0;border-radius:14px;font-weight:800;font-size:22px;color:#fff}
+#bt{background:#1e6b52}#bd{background:var(--red)}
+.pick span{display:block;font-size:13px;font-weight:700;opacity:.9}
+#res{margin-top:16px;font-size:18px}
+.pic{height:160px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;background:#e3f1ea;animation:pop .35s ease-out}
+.pic.dare{background:#fbe4e7}
+.pic svg{width:130px;height:130px}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.door .mini{position:absolute;top:6px;right:6px;width:30%;height:30%}
+.door .mini svg{width:100%;height:100%}
+#res .kind{display:inline-block;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;color:#fff;margin-bottom:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.acts button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid currentColor;background:none;color:inherit;font-weight:800}
+.acts button.pri{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+</style>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="box">
+    <button class="x" id="close" aria-label="Close">×</button>
+    <p class="tag" id="dtag"></p>
+    <h2 id="dt">Truth or Dare?</h2>
+    <div class="pick" id="pick">
+      <button id="bt">Truth<span>A Christmas fact</span></button>
+      <button id="bd">Dare<span>A festive challenge</span></button>
+    </div>
+    <div id="res" hidden></div>
+    <div class="acts" id="acts" hidden>
+      <button id="other"></button>
+      <button class="pri" id="done">Close door</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const C={
+adorable:{
+truth:[
+"Advent calendars started in 19th-century Germany. Families chalked a line on the door or lit a candle for each December day; printed calendars arrived in the early 1900s.",
+"Rudolph the Red-Nosed Reindeer was invented in 1939 by Robert L. May, as a free coloring booklet for the Montgomery Ward department store.",
+"In Japan, a KFC bucket is a popular Christmas dinner, thanks to a hugely successful 1974 ad campaign called “Kentucky for Christmas.”",
+"In Norway, some families hide their brooms on Christmas Eve, from an old belief that witches and mischievous spirits come out that night looking for a ride.",
+"“Jingle Bells” was one of the first songs played in space: in December 1965 the Gemini 6 astronauts played it on a tiny harmonica and bells.",
+"Christmas trees spread from Germany. A picture of Queen Victoria and Prince Albert's family around one, printed in 1848, made them fashionable in Britain and the US.",
+"Iceland has the Jólabókaflóð, the “Christmas Book Flood”: people give books on Christmas Eve and spend the night reading them.",
+"Tinsel was first made in Germany in the 1600s from real, hammered-thin silver.",
+"In the Philippines, Christmas decorations and carols start in September, the first of the “ber” months, making it one of the world's longest Christmas seasons.",
+"Poinsettias are native to Mexico. They're named after Joel Roberts Poinsett, the first US minister to Mexico, who brought them home in the 1820s.",
+"In Catalonia, children “feed” a smiling log called Tió de Nadal for weeks, then tap it with sticks on Christmas while singing, and it “delivers” sweets.",
+"Gingerbread houses became popular in Germany after the Brothers Grimm published Hansel and Gretel in 1812.",
+"Christmas crackers were invented in the 1840s by Tom Smith, a London sweet-maker who wanted a fun way to sell his bonbons.",
+"NORAD's Santa tracker began in 1955, when a newspaper ad misprinted a phone number and kids reached a military hotline. The colonel on duty played along.",
+"In Ukraine, spider-web ornaments recall a legend about a poor family whose bare tree was decorated overnight by spiders' shimmering webs.",
+"Legend says St. Nicholas dropped gold coins down a chimney and they landed in stockings drying by the fire, which is why we hang stockings.",
+"In Mexico, Las Posadas runs nine nights, December 16 to 24, with processions reenacting Mary and Joseph's search for a place to stay.",
+"Since 1959, millions of Swedes have watched the same Donald Duck Christmas special at 3 p.m. on Christmas Eve.",
+"Bing Crosby's “White Christmas” is listed by Guinness World Records as the best-selling single of all time.",
+"In Italy, a kind witch called La Befana flies on her broom the night of January 5, leaving treats for good children and coal for naughty ones.",
+"The first electric Christmas tree lights were shown off in 1882 by Edward Johnson, a colleague of Thomas Edison, in his New York home.",
+"In Ethiopia, Christmas, called Genna, falls on January 7, and many people fast beforehand and attend church dressed in white.",
+"Snowflakes almost always have six sides, because of the way water molecules link up as they freeze.",
+"“Silent Night” was first performed on Christmas Eve 1818 in Oberndorf, Austria, accompanied by guitar."
+],
+dare:[
+"Make a homemade Christmas card and give it to a neighbor.",
+"Offer to carry someone's shopping bags or hold the door for everyone you meet today.",
+"Cut out three paper snowflakes and stick them on a window.",
+"Sing one verse of a Christmas carol for your family or friends.",
+"Bake or buy cookies and share them with someone who isn't expecting it.",
+"Pick a toy or some canned food to donate to a local drive.",
+"Watch a Christmas movie wrapped in a blanket with a mug of hot cocoa.",
+"Write a letter to Santa, even if you're a grown-up.",
+"Call or video-chat a grandparent or older relative just to say hi.",
+"Turn a pinecone into an ornament with glue, glitter and ribbon.",
+"Do one secret good deed today and don't tell anyone.",
+"Dance non-stop to a Christmas song from start to finish.",
+"Build a gingerbread house, or a graham-cracker one.",
+"Wear something festive all day: a Santa hat, antlers or holiday socks.",
+"Leave a thank-you note (and maybe a snack) for your mail carrier or delivery driver.",
+"Do your best reindeer impression and have everyone vote on the best one.",
+"Make hot cocoa for someone else and deliver it with a smile.",
+"Learn to say “Merry Christmas” in three languages.",
+"Make a paper chain with one link for each day left until Christmas.",
+"Go for a walk or drive to look at Christmas lights.",
+"Tell someone your best Christmas joke. Groans count as success.",
+"Read a Christmas story aloud to someone.",
+"Give five people a genuine compliment today.",
+"Set out cookies and milk for Santa, and carrots for the reindeer."
+]},
+adult:{
+truth:[
+"Krampus, a horned Alpine demon, punishes naughty children on Krampusnacht, December 5. Folklore says he whips them with birch switches or carries them off in a basket.",
+"Ancient Rome's Saturnalia, held in mid-December, featured feasting, gambling, drinking and masters serving their slaves. Some Christmas customs are often linked to it.",
+"The Massachusetts Bay Colony banned Christmas from 1659 to 1681. Anyone caught celebrating could be fined five shillings.",
+"England's Puritan Parliament banned Christmas in 1647, sparking pro-Christmas riots in several towns.",
+"Old-style wassailing could turn into a shakedown: rowdy groups went door to door demanding food and drink from wealthier neighbors, with threats if refused.",
+"Iceland's giantess Grýla comes down from the mountains at Christmas to cook naughty children in a stew. Her pet, the Yule Cat, eats anyone without new clothes.",
+"In Wales, the Mari Lwyd is a horse skull on a pole, draped in a sheet, that is carried door to door for a battle of insulting rhymes.",
+"Alpine folklore's Frau Perchta checked whether people had been good over the Twelve Days. The lazy had their bellies slit and stuffed with straw.",
+"Père Fouettard, “Father Whipper,” follows St. Nicholas in France. His legend: a butcher who murdered three boys, whom St. Nicholas brought back to life.",
+"Christmas Eve ghost stories were a big Victorian tradition. Dickens's A Christmas Carol (1843) is the most famous one.",
+"In Alsace, Hans Trapp is a scarecrow-like bogeyman who preys on naughty children. He's loosely based on a real, much-hated 15th-century knight.",
+"The 1826 Eggnog Riot: West Point cadets smuggled whiskey in for a Christmas party, which turned into a riot. About 20 were court-martialed.",
+"Belsnickel, brought to Pennsylvania by German immigrants, is a fur-clad, filthy figure who shows up before Christmas with a switch to test children's behavior.",
+"In Norse myth, the god Baldur was killed by a dart made of mistletoe. Kissing under it is a much later tradition, popular in 18th-century England.",
+"Catalan nativity scenes often hide a caganer: a little figure squatting with his trousers down. Today they're made in the likeness of celebrities and politicians.",
+"Iceland's 13 Yule Lads were once thieving, terrifying trolls. A 1746 decree banned parents from using them to scare children.",
+"Since 1966, the giant straw Christmas goat in Gävle, Sweden has been burned or wrecked by vandals dozens of times.",
+"The bones of the real St. Nicholas were taken from Myra, in today's Turkey, by Italian sailors in 1087. They are still in Bari, Italy.",
+"Tinsel once contained lead. US manufacturers agreed to stop making it in the early 1970s after concerns about children's health.",
+"In old Swedish folklore, Lucia Night was the darkest night of the year, when the demon Lussi rode out to punish anyone who hadn't finished their chores.",
+"The Bible never gives a date for Jesus's birth. The first recorded December 25 celebration was in Rome in 336 AD.",
+"Victorian Krampus postcards were often cheeky and even risqué, showing him chasing grown women as well as children.",
+"Before electric lights, real candles on Christmas trees started many house fires, so families often kept a bucket of water nearby.",
+"Christmas 1914: soldiers in parts of the World War I trenches stopped fighting, sang carols, swapped gifts and played football in no man's land."
+],
+dare:[
+"Kiss your crush (or your partner) under the mistletoe. Ask first, obviously.",
+"Make a pot of mulled wine from scratch and share it.",
+"Host a last-minute ugly-sweater happy hour.",
+"Leave an anonymous, flirty Christmas card for someone you fancy.",
+"Make proper eggnog, spiked or not, and serve it to friends.",
+"Slow dance with someone to a Christmas ballad.",
+"Belt out “All I Want for Christmas Is You” at karaoke, or in your kitchen.",
+"Give a heartfelt Christmas toast at your next drink or dinner.",
+"Text your ex a polite “Merry Christmas,” or decide to delete their number for good.",
+"Recreate a scene from your favorite romantic Christmas movie.",
+"Tell a Christmas ghost story by candlelight.",
+"Take a mistletoe selfie with someone and post it.",
+"Try a Christmas cocktail you've never had before, like a hot toddy or a Tom and Jerry.",
+"Write an honest letter to yourself about the year, then seal it until next December.",
+"Wear the most outrageous festive outfit you own to work or a night out.",
+"Go to a holiday party where you know almost nobody, and stay an hour.",
+"Confess an embarrassing Christmas memory to your friends.",
+"Plan a surprise holiday date night for someone special.",
+"Hang mistletoe somewhere sneaky and see who gets caught.",
+"Pay for a stranger's coffee or drink, anonymously.",
+"Host a white-elephant gift swap with the weirdest gifts you can find.",
+"Make Christmas cookies after a glass of wine. Decorate them badly.",
+"Call someone you've lost touch with and wish them a merry Christmas.",
+"Light a fire or some candles, open a bottle, and stay up to watch for Santa."
+]}};
+
+const S='<path d="M0 0l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f2c14e"/>';
+const sp=(x,y)=>`<g transform="translate(${x} ${y})">${S}</g>`;
+const ICONS={
+calendar:`<rect x="18" y="22" width="64" height="62" rx="8" fill="#fff" stroke="#c8102e" stroke-width="4"/><rect x="18" y="22" width="64" height="16" rx="6" fill="#c8102e"/><rect x="32" y="14" width="6" height="16" rx="3" fill="#2b2b2b"/><rect x="62" y="14" width="6" height="16" rx="3" fill="#2b2b2b"/><text x="50" y="75" font-size="30" font-weight="800" text-anchor="middle" fill="#1e6b52" font-family="Nunito,sans-serif">24</text>`,
+reindeer:`<path d="M36 34 L28 14 M31 24 L18 20 M64 34 L72 14 M69 24 L82 20" stroke="#6b4a2b" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="27" cy="42" rx="10" ry="5" fill="#a0693a" transform="rotate(-25 27 42)"/><ellipse cx="73" cy="42" rx="10" ry="5" fill="#a0693a" transform="rotate(25 73 42)"/><ellipse cx="50" cy="56" rx="22" ry="26" fill="#a0693a"/><ellipse cx="50" cy="72" rx="13" ry="10" fill="#d9a877"/><circle cx="42" cy="50" r="3.5" fill="#2b2b2b"/><circle cx="58" cy="50" r="3.5" fill="#2b2b2b"/><ellipse cx="50" cy="67" rx="6" ry="4" fill="#3b2a1e"/><path d="M28 82 H72" stroke="#c8102e" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="86" r="4" fill="#f2c14e"/>`,
+drumstick:`<ellipse cx="58" cy="42" rx="25" ry="20" fill="#c47a35" transform="rotate(-35 58 42)"/><path d="M48 40 Q58 30 66 34" stroke="#e3a05e" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="26" y="56" width="10" height="26" rx="5" fill="#f5efe2" transform="rotate(45 31 69)"/><circle cx="17" cy="76" r="6" fill="#f5efe2"/><circle cx="25" cy="84" r="6" fill="#f5efe2"/>`,
+broom:`<line x1="74" y1="12" x2="40" y2="62" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/><path d="M34 56 L48 66 L38 92 L12 76 Z" fill="#e0b04a"/><path d="M33 56 L49 66" stroke="#c8102e" stroke-width="5"/><path d="M38 66 L24 84 M43 70 L32 89" stroke="#b8862f" stroke-width="2"/>${sp(76,40)}${sp(20,24)}`,
+rocket:`<path d="M42 72 Q50 98 58 72Z" fill="#f2a33a"/><path d="M50 10 C66 24 68 50 62 72 H38 C32 50 34 24 50 10Z" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><circle cx="50" cy="38" r="8" fill="#5aa9e6" stroke="#2b2b2b" stroke-width="2"/><path d="M38 54 L24 76 H40Z M62 54 L76 76 H60Z" fill="#c8102e"/>${sp(18,22)}${sp(82,30)}${sp(78,84)}`,
+tree:`<path d="M50 14 L76 48 H64 L84 78 H16 L36 48 H24Z" fill="#1e6b52"/><rect x="44" y="78" width="12" height="12" fill="#8b5a2b"/><path d="M50 3l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7L40 10.5l7-.5z" fill="#f2c14e"/><circle cx="45" cy="38" r="4" fill="#c8102e"/><circle cx="58" cy="58" r="4" fill="#f2c14e"/><circle cx="36" cy="68" r="4" fill="#c8102e"/><circle cx="66" cy="72" r="4" fill="#fff"/><circle cx="42" cy="56" r="3" fill="#fff"/>`,
+book:`<path d="M50 30 C40 22 24 22 12 26 V80 C24 76 40 76 50 84Z" fill="#fff" stroke="#1e6b52" stroke-width="3"/><path d="M50 30 C60 22 76 22 88 26 V80 C76 76 60 76 50 84Z" fill="#fff" stroke="#1e6b52" stroke-width="3"/><path d="M20 40 H42 M20 50 H42 M20 60 H38 M58 40 H80 M58 50 H80 M58 60 H76" stroke="#c9bfa8" stroke-width="3"/><path d="M50 30 V84" stroke="#c8102e" stroke-width="3"/>${sp(50,12)}`,
+garland:`<path d="M6 30 Q50 84 94 30" fill="none" stroke="#b9c1c8" stroke-width="12" stroke-dasharray="2 2"/><path d="M6 30 Q50 84 94 30" fill="none" stroke="#e8ecef" stroke-width="3"/><circle cx="30" cy="50" r="6" fill="#c8102e"/><circle cx="50" cy="57" r="6" fill="#1e6b52"/><circle cx="70" cy="50" r="6" fill="#f2c14e"/>${sp(28,18)}${sp(72,16)}${sp(50,80)}`,
+poinsettia:`<g fill="#1e6b52">${[30,150,270].map(r=>`<ellipse cx="50" cy="22" rx="9" ry="22" transform="rotate(${r} 50 50)"/>`).join('')}</g><g fill="#c8102e">${[0,60,120,180,240,300].map(r=>`<ellipse cx="50" cy="28" rx="9" ry="20" transform="rotate(${r} 50 50)"/>`).join('')}</g><g fill="#e0344d">${[30,90,150,210,270,330].map(r=>`<ellipse cx="50" cy="36" rx="6" ry="13" transform="rotate(${r} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="6" fill="#f2c14e"/><circle cx="46" cy="47" r="2" fill="#1e6b52"/><circle cx="54" cy="53" r="2" fill="#1e6b52"/>`,
+log:`<path d="M22 74 V86 M66 74 V86" stroke="#6b4a2b" stroke-width="5" stroke-linecap="round"/><rect x="14" y="40" width="66" height="34" rx="6" fill="#8b5a2b"/><ellipse cx="80" cy="57" rx="8" ry="17" fill="#c89b6d"/><ellipse cx="80" cy="57" rx="4" ry="9" fill="none" stroke="#8b5a2b" stroke-width="2"/><circle cx="28" cy="54" r="3" fill="#2b2b2b"/><circle cx="42" cy="54" r="3" fill="#2b2b2b"/><path d="M28 62 Q35 68 42 62" stroke="#2b2b2b" stroke-width="2.5" fill="none"/><path d="M16 43 Q24 20 44 40Z" fill="#c8102e"/><rect x="10" y="74" width="80" height="8" rx="4" fill="#f5efe2"/>`,
+house:`<rect x="24" y="46" width="52" height="40" fill="#b5713a"/><path d="M14 52 L50 18 L86 52Z" fill="#8b4f25"/><path d="M14 52 L50 18 L86 52" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="6 3"/><rect x="43" y="62" width="14" height="24" rx="7" fill="#fff"/><rect x="30" y="56" width="10" height="10" fill="#f2c14e" stroke="#fff" stroke-width="2"/><rect x="60" y="56" width="10" height="10" fill="#f2c14e" stroke="#fff" stroke-width="2"/><circle cx="33" cy="78" r="3" fill="#c8102e"/><circle cx="67" cy="78" r="3" fill="#1e6b52"/><circle cx="50" cy="38" r="4" fill="#c8102e"/>`,
+cracker:`<path d="M50 30 V18 M38 33 L31 24 M62 33 L69 24" stroke="#f2c14e" stroke-width="3" stroke-linecap="round"/><rect x="32" y="40" width="36" height="22" fill="#c8102e"/><path d="M32 40 L12 30 V72 L32 62Z M68 40 L88 30 V72 L68 62Z" fill="#f2c14e"/><path d="M42 40 V62 M58 40 V62" stroke="#fff" stroke-width="3"/><circle cx="50" cy="51" r="4" fill="#fff"/>`,
+web:`<g stroke="#8a939b" stroke-width="2" fill="none"><path d="M50 10 V90 M10 50 H90 M22 22 L78 78 M78 22 L22 78"/><polygon points="50,12 77,23 88,50 77,77 50,88 23,77 12,50 23,23"/><polygon points="50,25 68,32 75,50 68,68 50,75 32,68 25,50 32,32"/><polygon points="50,38 58,42 62,50 58,58 50,62 42,58 38,50 42,42"/></g><circle cx="64" cy="38" r="5" fill="#2b2b2b"/><path d="M60 34 L56 30 M68 34 L72 30 M60 42 L56 46 M68 42 L72 46" stroke="#2b2b2b" stroke-width="2"/><circle cx="30" cy="60" r="2.5" fill="#5aa9e6"/><circle cx="72" cy="66" r="2.5" fill="#f2c14e"/>`,
+stocking:`<path d="M38 22 H66 V58 Q66 70 56 78 L42 86 Q28 92 24 80 Q20 70 34 64 L38 60Z" fill="#c8102e"/><rect x="34" y="14" width="36" height="14" rx="4" fill="#fff"/><path d="M40 46 H64 M40 54 H64" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/><path d="M24 80 Q30 72 38 76 Q36 86 28 88Z" fill="#fff"/>${sp(82,30)}`,
+candle:`<circle cx="50" cy="28" r="20" fill="#f2c14e" opacity=".3"/><rect x="40" y="40" width="20" height="46" rx="3" fill="#fff" stroke="#c8102e" stroke-width="3"/><path d="M50 12 C60 24 58 34 50 36 C42 34 40 24 50 12Z" fill="#f2a33a"/><path d="M50 22 C54 28 53 32 50 33 C47 32 46 28 50 22Z" fill="#ffe08a"/><line x1="50" y1="36" x2="50" y2="40" stroke="#2b2b2b" stroke-width="2"/><ellipse cx="50" cy="88" rx="24" ry="5" fill="#1e6b52"/><circle cx="32" cy="86" r="3" fill="#c8102e"/><circle cx="68" cy="86" r="3" fill="#c8102e"/>`,
+tv:`<path d="M38 12 L50 26 L62 12" stroke="#2b2b2b" stroke-width="3" fill="none"/><rect x="14" y="26" width="72" height="52" rx="8" fill="#2b2b2b"/><rect x="20" y="32" width="60" height="40" rx="4" fill="#5aa9e6"/><path d="M50 40 V64 M40 46 L60 58 M60 46 L40 58" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="28" y="78" width="6" height="8" fill="#2b2b2b"/><rect x="66" y="78" width="6" height="8" fill="#2b2b2b"/>`,
+note:`<path d="M40 70 V26 L76 18 V62" stroke="#1e6b52" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M40 34 L76 26" stroke="#1e6b52" stroke-width="6"/><ellipse cx="32" cy="72" rx="10" ry="8" fill="#1e6b52"/><ellipse cx="68" cy="64" rx="10" ry="8" fill="#1e6b52"/>${sp(20,30)}${sp(86,80)}`,
+bulbs:`<path d="M4 24 Q50 52 96 24" stroke="#2b2b2b" stroke-width="2.5" fill="none"/>${[[18,32,'#c8102e'],[38,38,'#f2c14e'],[62,38,'#1e6b52'],[82,32,'#5aa9e6']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><rect x="-4" y="0" width="8" height="7" fill="#555"/><ellipse cx="0" cy="17" rx="7" ry="11" fill="${c}"/><ellipse cx="-2" cy="14" rx="2" ry="4" fill="#fff" opacity=".5"/></g>`).join('')}`,
+star:`<circle cx="50" cy="50" r="38" fill="#f2c14e" opacity=".2"/><path d="M50 10l11 27 29 2-22 19 7 28-25-15-25 15 7-28-22-19 29-2z" fill="#f2c14e" stroke="#d9a830" stroke-width="2"/>`,
+snowflake:`<g stroke="#4a95d4" stroke-width="5" stroke-linecap="round" fill="none">${[0,60,120].map(r=>`<g transform="rotate(${r} 50 50)"><path d="M50 12 V88 M41 20 L50 29 L59 20 M41 80 L50 71 L59 80"/></g>`).join('')}</g>`,
+envelope:`<rect x="14" y="28" width="72" height="48" rx="5" fill="#fff" stroke="#c8102e" stroke-width="3"/><path d="M14 30 L50 58 L86 30" stroke="#c8102e" stroke-width="3" fill="none"/><path d="M50 64 C43 56 36 63 43 69 L50 75 L57 69 C64 63 57 56 50 64Z" fill="#c8102e"/>${sp(86,20)}`,
+heart:`<path d="M50 84 L20 54 C6 40 18 16 36 22 C44 25 48 30 50 34 C52 30 56 25 64 22 C82 16 94 40 80 54Z" fill="#c8102e"/><path d="M30 34 Q34 28 40 30" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>${sp(84,20)}${sp(16,74)}`,
+gift:`<rect x="18" y="42" width="64" height="44" fill="#c8102e"/><rect x="14" y="30" width="72" height="14" fill="#e0344d"/><rect x="45" y="30" width="10" height="56" fill="#f2c14e"/><path d="M50 30 C40 12 22 16 32 29Z M50 30 C60 12 78 16 68 29Z" fill="#f2c14e"/>`,
+cookie:`<circle cx="50" cy="52" r="34" fill="#d9a35f" stroke="#b57d3a" stroke-width="3"/>${[[38,40],[60,38],[48,58],[66,60],[34,64],[52,74],[56,48]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="3" fill="#4a2c22"/>`).join('')}<path d="M76 30 A34 34 0 0 1 84 46 L74 42Z" fill="#fff" opacity=".0"/>`,
+phone:`<rect x="32" y="12" width="36" height="76" rx="8" fill="#2b2b2b"/><rect x="36" y="20" width="28" height="56" rx="2" fill="#5aa9e6"/><circle cx="50" cy="82" r="3" fill="#888"/><path d="M50 58 L41 49 C35 43 41 35 46 39 L50 43 L54 39 C59 35 65 43 59 49Z" fill="#fff"/>${sp(80,26)}`,
+ornament:`<path d="M46 22 Q50 10 54 22" stroke="#f2c14e" stroke-width="3" fill="none"/><rect x="42" y="22" width="16" height="10" rx="2" fill="#f2c14e"/><circle cx="50" cy="58" r="28" fill="#1e6b52"/><path d="M23 52 Q50 64 77 52 M24 66 Q50 76 76 66" stroke="#f2c14e" stroke-width="4" fill="none"/><circle cx="40" cy="44" r="6" fill="#fff" opacity=".5"/>`,
+hat:`<path d="M18 70 Q28 26 58 22 Q80 22 84 48 L76 52 Q72 38 64 40 Q70 56 82 70Z" fill="#c8102e"/><rect x="12" y="66" width="76" height="16" rx="8" fill="#fff"/><circle cx="80" cy="52" r="9" fill="#fff"/>`,
+mug:`<path d="M34 28 Q30 20 36 12 M46 28 Q42 20 48 12 M58 28 Q54 20 60 12" stroke="#b9b09a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M66 46 H72 Q84 46 84 58 Q84 70 72 70 H66" stroke="#c8102e" stroke-width="6" fill="none"/><rect x="22" y="36" width="44" height="50" rx="6" fill="#c8102e"/><path d="M28 54 H60" stroke="#fff" stroke-width="3" stroke-dasharray="4 3"/><path d="M38 70 l4 -6 4 6 -4 6z" fill="#fff"/>`,
+horns:`<path d="M30 40 C18 30 16 14 22 6 C26 18 32 26 40 32Z M70 40 C82 30 84 14 78 6 C74 18 68 26 60 32Z" fill="#e8dcc0"/><path d="M26 44 Q50 20 74 44 V62 Q74 86 50 90 Q26 86 26 62Z" fill="#4a2c22"/><path d="M33 52 L46 58 L33 61Z M67 52 L54 58 L67 61Z" fill="#f2c14e"/><path d="M48 74 Q50 94 58 88" stroke="#c8102e" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M38 72 Q50 80 62 72" stroke="#e8dcc0" stroke-width="3" fill="none"/><path d="M42 73 V79 M58 73 V79" stroke="#e8dcc0" stroke-width="3"/>`,
+goblet:`<path d="M28 18 H72 Q72 54 50 58 Q28 54 28 18Z" fill="#f2c14e"/><path d="M30 26 H70 Q68 50 50 52 Q32 50 30 26Z" fill="#7a1020"/><rect x="47" y="58" width="6" height="20" fill="#d9a830"/><ellipse cx="50" cy="82" rx="18" ry="6" fill="#f2c14e"/>${sp(82,24)}`,
+scroll:`<rect x="24" y="20" width="52" height="62" fill="#f1e2bd"/><rect x="18" y="14" width="64" height="10" rx="5" fill="#d8c08a"/><rect x="18" y="78" width="64" height="10" rx="5" fill="#d8c08a"/><path d="M32 36 H68 M32 46 H68 M32 56 H56" stroke="#8b7a55" stroke-width="3"/><circle cx="62" cy="68" r="7" fill="#c8102e"/><path d="M58 74 L56 82 M66 74 L68 82" stroke="#c8102e" stroke-width="3"/>`,
+cat:`<path d="M70 82 Q92 78 84 58" stroke="#2b2b2b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M30 86 Q24 56 36 44 L32 20 L45 33 Q50 31 55 33 L68 20 L64 44 Q76 56 70 86Z" fill="#2b2b2b"/><ellipse cx="43" cy="46" rx="4" ry="5" fill="#f2c14e"/><ellipse cx="57" cy="46" rx="4" ry="5" fill="#f2c14e"/><path d="M43 44 V48 M57 44 V48" stroke="#2b2b2b" stroke-width="1.5"/><path d="M34 62 H66" stroke="#c8102e" stroke-width="4"/>`,
+skull:`<path d="M30 30 Q16 40 20 58 M70 30 Q84 40 80 58" stroke="#c8102e" stroke-width="4" fill="none"/><path d="M28 18 L22 6 L38 14 M72 18 L78 6 L62 14" fill="#f5efe2" stroke="#2b2b2b" stroke-width="2"/><path d="M30 20 Q50 8 70 20 Q76 40 64 60 L60 86 Q50 92 40 86 L36 60 Q24 40 30 20Z" fill="#f5efe2" stroke="#2b2b2b" stroke-width="2"/><ellipse cx="40" cy="36" rx="6" ry="8" fill="#2b2b2b"/><ellipse cx="60" cy="36" rx="6" ry="8" fill="#2b2b2b"/><path d="M44 80 V86 M50 80 V88 M56 80 V86" stroke="#2b2b2b" stroke-width="2"/><ellipse cx="45" cy="70" rx="2" ry="3" fill="#2b2b2b"/><ellipse cx="55" cy="70" rx="2" ry="3" fill="#2b2b2b"/>`,
+switch:`<g stroke="#6b4a2b" stroke-width="3" stroke-linecap="round"><path d="M50 90 L30 14 M50 90 L40 10 M50 90 L50 8 M50 90 L60 10 M50 90 L70 14 M50 90 L22 22 M50 90 L78 22 M36 40 L28 36 M64 40 L72 36 M44 28 L38 22"/></g><rect x="42" y="62" width="16" height="10" rx="2" fill="#c8102e"/>`,
+ghost:`<path d="M24 86 V44 Q24 14 50 14 Q76 14 76 44 V86 L67 78 L58 86 L50 78 L42 86 L33 78Z" fill="#fff" stroke="#8a939b" stroke-width="2"/><ellipse cx="41" cy="42" rx="5" ry="7" fill="#2b2b2b"/><ellipse cx="59" cy="42" rx="5" ry="7" fill="#2b2b2b"/><ellipse cx="50" cy="60" rx="6" ry="8" fill="#2b2b2b"/>${sp(86,24)}`,
+mistletoe:`<path d="M50 6 V34" stroke="#c8102e" stroke-width="3"/><g fill="#1e6b52"><ellipse cx="34" cy="56" rx="8" ry="20" transform="rotate(55 34 56)"/><ellipse cx="66" cy="56" rx="8" ry="20" transform="rotate(-55 66 56)"/><ellipse cx="43" cy="66" rx="7" ry="19" transform="rotate(20 43 66)"/><ellipse cx="57" cy="66" rx="7" ry="19" transform="rotate(-20 57 66)"/></g><path d="M50 34 C40 26 33 30 37 36 C33 42 40 45 50 37 C60 45 67 42 63 36 C67 30 60 26 50 34Z" fill="#c8102e"/><g fill="#fff" stroke="#b9b09a"><circle cx="50" cy="48" r="5"/><circle cx="43" cy="52" r="5"/><circle cx="57" cy="52" r="5"/></g>`,
+goat:`<path d="M24 52 Q12 48 16 38" stroke="#e0b04a" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#e0b04a"><rect x="24" y="42" width="46" height="24" rx="8"/><rect x="28" y="62" width="7" height="24"/><rect x="60" y="62" width="7" height="24"/><path d="M60 46 L70 22 H82 L80 42 Z"/></g><path d="M72 22 Q66 6 84 8 M80 22 Q88 8 96 18" stroke="#b8862f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24 50 H70 M24 58 H70 M70 30 H82" stroke="#c8102e" stroke-width="3"/>`,
+ship:`<line x1="50" y1="12" x2="50" y2="62" stroke="#2b2b2b" stroke-width="3"/><path d="M53 16 L80 56 H53Z" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><path d="M47 22 L26 56 H47Z" fill="#f1e2bd" stroke="#2b2b2b" stroke-width="2"/><path d="M12 62 H88 L76 80 H24Z" fill="#8b5a2b"/><path d="M4 88 Q14 82 24 88 T44 88 T64 88 T84 88 T104 88" stroke="#4a95d4" stroke-width="3" fill="none"/>`,
+flame:`<path d="M50 8 C70 32 84 50 74 72 C68 88 32 88 26 72 C18 54 34 44 38 28 C44 38 46 42 50 46 C53 34 51 20 50 8Z" fill="#f2a33a"/><path d="M50 46 C62 58 65 72 57 80 C53 85 47 85 43 80 C36 72 42 60 50 46Z" fill="#ffe08a"/><path d="M50 46 C56 56 56 66 50 72 C46 66 46 56 50 46Z" fill="#c8102e" opacity=".5"/>`,
+dove:`<path d="M84 40 Q94 48 88 58" stroke="#1e6b52" stroke-width="3" fill="none"/><ellipse cx="88" cy="48" rx="3" ry="5" fill="#1e6b52"/><path d="M18 56 Q30 40 52 44 L70 30 Q78 26 82 32 L76 38 Q80 60 58 70 Q38 76 18 56Z" fill="#fff" stroke="#8a939b" stroke-width="2"/><path d="M40 50 Q50 18 72 14 Q62 40 52 52Z" fill="#fff" stroke="#8a939b" stroke-width="2"/><circle cx="74" cy="32" r="2" fill="#2b2b2b"/><path d="M82 31 L91 34 L82 37Z" fill="#f2a33a"/>`,
+glass:`<path d="M22 20 H78 L50 52Z" fill="#c8102e"/><path d="M22 20 H78 L50 52Z" fill="none" stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round"/><line x1="50" y1="52" x2="50" y2="80" stroke="#2b2b2b" stroke-width="3"/><path d="M34 84 H66" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/><line x1="58" y1="10" x2="66" y2="22" stroke="#6b4a2b" stroke-width="2"/><circle cx="68" cy="22" r="7" fill="#1e6b52"/>${sp(16,40)}`
+};
+const IC={
+adorable:{truth:"calendar reindeer drumstick broom rocket tree book garland calendar poinsettia log house cracker reindeer web stocking candle tv note broom bulbs star snowflake note",dare:"envelope heart snowflake note cookie gift tv envelope phone ornament heart note house hat gift reindeer mug book garland bulbs cracker book heart cookie"},
+adult:{truth:"horns goblet scroll scroll mug cat skull horns switch ghost horns mug switch mistletoe star scroll goat ship garland candle star envelope flame dove",dare:"mistletoe mug hat envelope mug note note glass phone tv ghost phone glass envelope hat glass cracker heart mistletoe mug gift cookie phone candle"}};
+const pic=(m,k,d)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${ICONS[IC[m][k].split(' ')[d-1]]}</svg>`;
+
+const $=id=>document.getElementById(id);
+let mode='adorable',peek=false,day=0,kind='';
+let opened={};
+try{opened=JSON.parse(localStorage.getItem('xmas-tod-opened')||'{}')}catch(e){}
+try{const m=localStorage.getItem('xmas-tod-mode');if(m==='adult'||m==='adorable')mode=m}catch(e){}
+function save(){try{localStorage.setItem('xmas-tod-opened',JSON.stringify(opened));localStorage.setItem('xmas-tod-mode',mode)}catch(e){}}
+
+const now=new Date();
+const today=now.getMonth()===11?now.getDate():0;
+const unlocked=d=>peek||(today>=d);
+
+function render(){
+  $('grid').innerHTML=Array.from({length:24},(_,i)=>{
+    const d=i+1,o=opened[d];
+    return `<button class="door${o?' open':''}${d===today?' today':''}${d===24?' d24':''}" data-d="${d}" ${unlocked(d)?'':'disabled'} aria-label="December ${d}${o?', opened':''}${unlocked(d)?'':', locked'}">${d}${o?`<i class="mini">${pic(mode,o,d)}</i><small>${o==='truth'?'Truth':'Dare'} ✓</small>`:''}</button>`}).join('');
+  const left=today?Math.max(0,25-today):null;
+  $('count').textContent=today>=25?'Merry Christmas!':left?`${left} ${left===1?'day':'days'} until Christmas`:'Doors open December 1';
+  $('m-adorable').setAttribute('aria-pressed',mode==='adorable');
+  $('m-adult').setAttribute('aria-pressed',mode==='adult');
+}
+
+function openDay(d){
+  day=d;$('dtag').textContent=`December ${d} · ${mode==='adult'?'Adult':'Adorable'}`;
+  $('dt').textContent='Truth or Dare?';$('pick').hidden=false;$('res').hidden=true;$('acts').hidden=true;
+  $('dlg').classList.add('on');$('bt').focus();
+}
+function reveal(k){
+  kind=k;const txt=C[mode][k][day-1];
+  $('dt').textContent=k==='truth'?'Truth':'Dare';
+  $('pick').hidden=true;$('res').hidden=false;$('acts').hidden=false;
+  $('res').innerHTML=`<div class="pic ${k}">${pic(mode,k,day)}</div><span class="kind" style="background:${k==='truth'?'#1e6b52':'#c8102e'}">${k==='truth'?'Did you know?':'Your challenge'}</span><div></div>`;
+  $('res').querySelector('div').textContent=txt;
+  $('other').textContent=k==='truth'?'Show the dare too':'Show the truth too';
+  opened[day]=k;save();render();$('done').focus();
+}
+function close(){$('dlg').classList.remove('on');const b=document.querySelector(`.door[data-d="${day}"]`);if(b)b.focus()}
+
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.door');if(b&&!b.disabled)openDay(+b.dataset.d)});
+$('bt').onclick=()=>reveal('truth');$('bd').onclick=()=>reveal('dare');
+$('other').onclick=()=>reveal(kind==='truth'?'dare':'truth');
+$('done').onclick=close;$('close').onclick=close;
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('dlg').classList.contains('on'))close()});
+$('m-adorable').onclick=()=>{mode='adorable';save();render()};
+$('m-adult').onclick=()=>{mode='adult';save();render()};
+$('peek').onchange=e=>{peek=e.target.checked;render()};
+render();
+}
+</script>
+</body>
+</html>
