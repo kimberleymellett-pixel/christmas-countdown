@@ -14,6 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2{font-family:"Mountains of Christmas",Georgia,serif;line-height:1.05;margin:0}
 button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -290,8 +291,8 @@ function reveal(k){
   kind=k;const txt=C[mode][k][day-1];
   $('dt').textContent=k==='truth'?'Truth':'Dare';
   $('pick').hidden=true;$('res').hidden=false;$('acts').hidden=false;
-  $('res').innerHTML=`<div class="pic ${k}">${pic(mode,k,day)}</div><span class="kind" style="background:${k==='truth'?'#1e6b52':'#c8102e'}">${k==='truth'?'Did you know?':'Your challenge'}</span><div></div>`;
-  $('res').querySelector('div').textContent=txt;
+  $('res').innerHTML=`<div class="pic ${k}">${pic(mode,k,day)}</div><span class="kind" style="background:${k==='truth'?'#1e6b52':'#c8102e'}">${k==='truth'?'Did you know?':'Your challenge'}</span><div class="txt"></div>`;
+  $('res').querySelector('.txt').textContent=txt;
   $('other').textContent=k==='truth'?'Show the dare too':'Show the truth too';
   opened[day]=k;save();render();$('done').focus();
 }
