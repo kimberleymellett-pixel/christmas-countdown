@@ -1,6 +1,6 @@
 {
   "name": "Truth or Dare Christmas Countdown",
-  "short_name": "Xmas Dares",
+  "short_name": "Christmas Countdown",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
